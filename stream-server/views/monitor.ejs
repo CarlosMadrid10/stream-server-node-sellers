@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoramento</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            background-color: black;
+        }
+
+        img {
+            height: 100vh;
+            width: auto;
+            display: block; 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- começa sem src -->
+    <img id="stream" alt="Stream">
+
+    <script>
+        (async () => {
+            try {
+                // 1) Descobrir IP público
+                const resp = await fetch("https://api.ipify.org?format=json");
+                if (!resp.ok) {
+                    throw new Error("Falha ao consultar IP público");
+                }
+
+                const data = await resp.json();
+                const ip = data.ip;
+                console.log("IP público detectado:", ip);
+
+                // 2) Enviar IP para o backend
+                await fetch("http://localhost:3000/ip", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ ip })
+                });
+
+                console.log("IP enviado para o backend.");
+
+                // 3) Só agora apontar o <img> para o stream
+                const img = document.getElementById("stream");
+                img.src = "http://localhost:3000/stream?ip=" + encodeURIComponent(ip);
+
+            } catch (err) {
+                console.error("Erro ao configurar stream:", err);
+            }
+        })();
+    </script>
+</body>
+</html>
